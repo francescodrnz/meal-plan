@@ -4705,6 +4705,152 @@
       ]
     },
     {
+      "id": "420d208f-0d59-81ca-8f6b-e1084bc97eda",
+      "nome": "Pasta, ceci e cavolo nero",
+      "icona": "🥬",
+      "rotazione": false,
+      "provata": false,
+      "porzioni": 2,
+      "kcal": 1104,
+      "proteine": 61,
+      "base": [
+        "Pasta"
+      ],
+      "descrizione": "Ceci e lenticchie rosse insieme in pressione, frullati a metà; pasta e cavolo nero cotti direttamente nella crema. Una pentola sola.",
+      "ingredienti": [
+        {
+          "nome": "Ceci secchi",
+          "quantita": 130,
+          "unita": "g",
+          "prodotto": "402d208f-0d59-81e9-bcba-fe43cddf3a1b",
+          "tipo": "Da comprare",
+          "facoltativo": false,
+          "nota": "Peso da secchi, ammollati 12 ore e scolati"
+        },
+        {
+          "nome": "Lenticchie secche",
+          "quantita": 60,
+          "unita": "g",
+          "prodotto": "402d208f-0d59-8105-a243-d0332e52caf5",
+          "tipo": "Da comprare",
+          "facoltativo": false,
+          "nota": "Rosse decorticate, sciacquate, in pressione con i ceci"
+        },
+        {
+          "nome": "Pasta corta",
+          "quantita": 80,
+          "unita": "g",
+          "prodotto": "402d208f-0d59-81b4-ae78-c089b1b0a9a3",
+          "tipo": "Da comprare",
+          "facoltativo": false,
+          "nota": "Ditalini, mezze maniche o simili"
+        },
+        {
+          "nome": "Cavolo nero",
+          "quantita": 150,
+          "unita": "g",
+          "prodotto": "402d208f-0d59-817d-96b6-f346f78fc856",
+          "tipo": "Da comprare",
+          "facoltativo": false,
+          "nota": "Peso intero; togli la costa centrale e taglia le foglie a strisce. Con la pasta"
+        },
+        {
+          "nome": "Lievito alimentare",
+          "quantita": 10,
+          "unita": "g",
+          "prodotto": "40ad208f-0d59-81a5-9653-e3ee64396098",
+          "tipo": "Dispensa",
+          "facoltativo": false,
+          "nota": "A fuoco spento"
+        },
+        {
+          "nome": "Olio",
+          "quantita": 10,
+          "unita": "ml",
+          "prodotto": "402d208f-0d59-81dd-a7db-e985866a49f9",
+          "tipo": "Dispensa",
+          "facoltativo": false,
+          "nota": "Tutto a crudo, a fuoco spento"
+        },
+        {
+          "nome": "Aglio",
+          "quantita": 1,
+          "unita": "spicchio",
+          "prodotto": "402d208f-0d59-81a2-b27e-ca1a7b44fdd2",
+          "tipo": "Dispensa",
+          "facoltativo": false,
+          "nota": "Schiacciato, in pressione, poi tolto"
+        },
+        {
+          "nome": "Rosmarino",
+          "quantita": 0.5,
+          "unita": "cucchiaino",
+          "prodotto": "402d208f-0d59-81ec-b192-d95dca5dedb3",
+          "tipo": "Dispensa",
+          "facoltativo": false,
+          "nota": "In pressione con i ceci"
+        },
+        {
+          "nome": "Sale",
+          "quantita": 0.5,
+          "unita": "cucchiaino",
+          "prodotto": "402d208f-0d59-8121-ac25-e755fe5a25f3",
+          "tipo": "Dispensa",
+          "facoltativo": false,
+          "nota": "In pressione, poi aggiusta"
+        },
+        {
+          "nome": "Acqua",
+          "quantita": 750,
+          "unita": "ml",
+          "prodotto": null,
+          "tipo": "Non si compra",
+          "facoltativo": false,
+          "nota": "Due terzi in pressione con ceci e lenticchie, il resto calda con la pasta, poca alla volta"
+        },
+        {
+          "nome": "Peperoncini secchi",
+          "quantita": 0.5,
+          "unita": "pz",
+          "prodotto": "402d208f-0d59-81a8-9dc3-df2f875c837c",
+          "tipo": "Dispensa",
+          "facoltativo": true,
+          "nota": "Sbriciolato, in pressione"
+        }
+      ],
+      "passi": [
+        {
+          "testo": "Pressione. Scola i ceci ammollati e mettili in pentola a pressione con le lenticchie rosse sciacquate, l'aglio schiacciato, il peperoncino, il rosmarino, il sale e due terzi dell'acqua. Cuoci 25-30 minuti dal fischio e lascia sfiatare da sola. Le lenticchie si sfaldano del tutto e fanno da crema."
+        },
+        {
+          "testo": "Crema. Togli l'aglio e dai qualche colpo di frullatore a immersione direttamente in pentola, finché circa metà dei ceci è frullata."
+        },
+        {
+          "testo": "Pasta e cavolo nero. Riporta a bollore a pentola aperta, aggiungi la pasta e il cavolo nero a strisce e cuoci per il tempo della pasta, mescolando spesso. Se si asciuga, aggiungi l'acqua rimasta, calda, poca alla volta."
+        },
+        {
+          "testo": "Fine. A fuoco spento aggiungi il lievito alimentare e tutto l'olio a crudo, aggiusta di sale e lascia riposare 2 minuti."
+        }
+      ],
+      "note": [
+        {
+          "testo": "Valori per porzione: circa 1104 kcal e 61 g di proteine."
+        },
+        {
+          "testo": "Shake: non serve, il piatto arriva già a 60 g."
+        },
+        {
+          "testo": "Sale: l'acqua dei ceci è già salata, assaggia prima di aggiungerne."
+        },
+        {
+          "testo": "Variante: ceci in scatola al posto dei secchi per saltare la pressione (lenticchie rosse bollite in pentola 15 minuti, poi i ceci sgocciolati e si prosegue dal passo 2), ma per tenere i valori ne servono circa 300 g sgocciolati a porzione (due lattine e mezza per la ricetta): conviene restare sui secchi."
+        },
+        {
+          "testo": "Conservazione: in frigo 2-3 giorni. La pasta assorbe il liquido: scaldala con un goccio d'acqua."
+        }
+      ]
+    },
+    {
       "id": "402d208f-0d59-8169-81e5-d3d9f7d7ef83",
       "nome": "Pasta, lenticchie e broccoli",
       "icona": "🍝",
