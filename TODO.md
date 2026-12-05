@@ -6,9 +6,14 @@ CONVENZIONI.md, idee non urgenti in BACKLOG.md.
 
 ## Allenamenti
 
-- [M] Peso: più analisi (linea di tendenza, velocità in kg/settimana, numeri
-  che seguono il periodo scelto) e sul grafico i giorni di allenamento con la
-  scheda (A/B), con un identificativo che regga il cambio di scheda.
+- [M] Scheda Peso (in un'altra sessione, prompt già pronto): voce "Peso" nel
+  menu ⋯ di `index.html` che apre `workout.html#peso`; girovita (chiave nuova,
+  nei codici di export) con un secondo grafico sotto quello del peso
+  (decisione 0013); elenchi di pesate e girovita collassabili.
+
+- [S] Provare sul telefono "Copia Dati" (allenamenti) e "Copia codice" (piano
+  pasti): deve uscire il messaggio di copia e il codice deve essere corto
+  (decisione 0014); poi reimportarlo.
 
 - [S] Far stare il ✓ delle serie dentro la card a 390 px (esce di ~15 px):
   input un po' più stretti o etichette "reps"/"kg" più piccole.

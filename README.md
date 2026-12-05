@@ -106,6 +106,22 @@ Chart.js.
   attiva con tutte le serie spuntate.
 - Reps e kg in grigio vengono dall'ultima sessione che contiene
   quell'esercizio; senza storia, i kg di partenza della scheda.
+- `PROGRAMMA` (accanto a `SCHEDE`) si salva con ogni sessione: quando si
+  cambia scheda si aumenta di 1. `etichettaSessione` dà "A"/"B" per il
+  programma 1 (anche le sessioni senza il campo), "A2"/"B2" per il 2…
+- **Scheda Peso** (decisione 0013): il selettore del periodo comanda riquadri e
+  grafico. Tendenza = media mobile esponenziale (`PESO_ALFA` 0,1 al giorno,
+  pesata nuova pesata `1 − 0,9^giorni`); dopo una pausa di oltre
+  `PAUSA_MAX_GIORNI` (14) riparte dalla media della prima settimana e la linea
+  si interrompe. Velocità = retta dei minimi quadrati delle pesate del
+  periodo, almeno 4 pesate su 6 giorni; sotto `VELOCITA_MIN_GIORNI` (14) usa
+  gli ultimi 14. Bilancio = velocità × 7700 kcal/kg. Variazione = tendenza fine
+  − inizio periodo; Oscillazione = scarto tipo delle pesate dalla tendenza;
+  "Media 7 giorni" resta fissa. Grafico: pesate a puntini, tendenza come linea
+  con sfumatura, gli allenamenti come righe verticali (blu A, verde B, grigio
+  senza scheda) disegnate dal plugin `pluginAllenamenti`, con le etichette su
+  due file quando sono troppo vicine; colori in `--all-a`, `--all-b`,
+  `--peso-punto`.
 
 **Service worker** (`sw.js`):
 - Le pagine (ogni navigazione: `/meal-plan/`, `index.html`, `workout.html`)
@@ -165,21 +181,25 @@ all'avvio.
 | `mealplan_altro_v1` | piano pasti | cose scritte a mano nella lista `[{chiave, nome}]`, fino a "Spesa fatta"; non vanno nel backup |
 | `mealplan_shop_v1` | piano pasti | dispensa vecchia: si legge solo per migrare, mai scritta |
 | `mealplan_bulk_v1` | piano pasti | vecchia modalità Bulk: non più usata, non cancellata |
-| `workout_sessions` | allenamenti | storico delle sessioni `[{date, scheda?, duration_seconds, notes, sets: [{exercise, set, reps, kg}]}]`; `scheda` solo dalla 0009 |
+| `workout_sessions` | allenamenti | storico delle sessioni `[{date, scheda?, programma?, duration_seconds, notes, sets: [{exercise, set, reps, kg}]}]`; `scheda` solo dalla 0009, `programma` dalla 0013 (assente = 1) |
 | `workout_active` | allenamenti | sessione in corso, con `scheda`; senza (formato vecchio) si rifanno le serie e restano cronometro e note |
 | `body_weight_log` | allenamenti | pesate |
 
 **Codici di import/export** (piano pasti: menu › Backup; allenamenti:
 scheda Info):
-- Piano pasti: `{v: 2, piano, dispensa, customs}`, come `MP2_` + base64 di
-  `encodeURIComponent(JSON)` ("Copia codice") o `MP2D_` + base64 del deflate
-  (Telegram). L'app vecchia li rifiuta senza toccare niente (`_` non è
+- Piano pasti: `{v: 2, piano, dispensa, customs}`, come `MP2D_` + base64 del
+  deflate ("Copia codice" e Telegram, decisione 0014); si legge ancora `MP2_` +
+  base64 di `encodeURIComponent(JSON)`, creato dalle versioni fino alla v23. L'app vecchia li rifiuta senza toccare niente (`_` non è
   base64). Si importano anche i codici vecchi `{inventory, customs, v: 1}`
   (base64, anche senza `encodeURIComponent`, e `DEFLATE_`): passano dalla
   migrazione e lasciano il piano com'è; senza `ricette.json` si rifiutano.
   Un codice che non è del piano pasti si rifiuta prima della conferma.
-- Allenamenti: `{workout_sessions, workout_active, body_weight_log}`, in
-  base64 di `encodeURIComponent(JSON)` o `DEFLATE_<base64>`.
+- Allenamenti: `{workout_sessions, workout_active, body_weight_log}`, come
+  `DEFLATE_<base64>` (si crea così da 0014); si legge ancora base64 di
+  `encodeURIComponent(JSON)`.
+- La copia negli appunti passa a `ClipboardItem` la promessa della
+  compressione, per non perdere il gesto dell'utente su Safari; se fallisce,
+  il codice resta nel riquadro.
 
 Il backup su Telegram: il pulsante apre `t.me/botchecontaimessaggibot` con il
 codice pronto da inviare, con il comando `/backup_mealplan` o
@@ -197,6 +217,10 @@ codice pronto da inviare, con il comando `/backup_mealplan` o
 
 ## Misure
 
+- 2026-12-05: codice di backup degli allenamenti con dati come quelli reali
+  (~26 sessioni, 60 pesate): 86.164 caratteri nel formato vecchio, 1.116
+  compresso. Il backup reale di quel giorno (19 sessioni, 63 pesate) nel
+  formato vecchio era di 49.229.
 - 2026-10-23: 10 ricette nell'app, fra 1085 e 1100 kcal ciascuna; cache
   `mealplan-v11`.
 - 2026-10-23: lo script `ricette.py` ci mette circa 25 s.
@@ -340,3 +364,8 @@ verso la rete hanno l'icona ⚙.
   dai prodotti, non scritta sulle ricette.
 - [0012](decisioni/0012-piano-senza-porzioni.md) — nel Piano si toglie il piatto
   e basta; il −/+ della ricetta serve solo per vedere le quantità.
+- [0013](decisioni/0013-analisi-del-peso.md) — tendenza esponenziale, velocità
+  dalla retta, allenamenti sul grafico col numero di programma, girovita su un
+  grafico a parte.
+- [0014](decisioni/0014-codici-compressi.md) — anche "Copia" crea codici
+  compressi; i vecchi si importano ancora.

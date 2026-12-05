@@ -1,10 +1,10 @@
 # Stato del progetto
 
-Aggiornato il 2026-11-08.
+Aggiornato il 2026-12-05.
 
 App pubblicata su GitHub Pages da `main`
 (https://francescodrnz.github.io/meal-plan/). Cache del service worker:
-`mealplan-v22`. L'interfaccia nuova del piano pasti e il backup `MP2D_` col
+`mealplan-v24`. L'interfaccia nuova del piano pasti e il backup `MP2D_` col
 bot Telegram sono stati provati sul telefono; i valori nutrizionali, il
 contorno rosso e i ritocchi della v20 solo in locale con Playwright.
 
@@ -30,7 +30,13 @@ contorno rosso e i ritocchi della v20 solo in locale con Playwright.
   fondo, la triserie al cavo curl + pushdown + alzate laterali (12–15,
   partenza 5 kg), recupero 1:30 dopo il giro, come tre card (campo `nota`).
   Scheda A/B provata in locale con Playwright a 390 px, non ancora sul
-  telefono.
+  telefono. Scheda Peso con tendenza, velocità, bilancio stimato,
+  variazione e oscillazione sul periodo scelto, e gli allenamenti A/B sul
+  grafico (decisione 0013): provata sul telefono. Ogni sessione salva il
+  numero di programma (`PROGRAMMA = 1`); salvataggio non ancora provato
+  sul telefono.
+- **Codici di backup:** "Copia" crea quelli compressi su tutte e due le
+  pagine (decisione 0014); provati con Playwright, non ancora sul telefono.
 - **Service worker:** pagine e `ricette.json` network-first (decisione
   0002), il resto cache-first; all'installazione scarica con
   `cache: 'reload'`.
@@ -48,6 +54,8 @@ contorno rosso e i ritocchi della v20 solo in locale con Playwright.
   dei prodotti); il bot committa su `main` solo se il file
   cambia. Il giro orario non è ancora stato osservato; il lancio a mano funziona.
 
-Prossimo passo: provare la v22 sul telefono (piano pasti e sessione B con la triserie); controllare che i giri orari
-partano; provare la scheda A/B in palestra; guardare sul telefono i valori
-calcolati e, se convincono, la pulizia a mano su Notion (le voci di `TODO.md`).
+Prossimo passo: in un'altra sessione la scheda Peso (scorciatoia dal menu,
+girovita, elenchi collassabili: `TODO.md`); provare sul telefono la copia dei
+codici compressi e il salvataggio di una sessione; la sessione B con la
+triserie in palestra; controllare che i giri orari partano; poi la pulizia a
+mano su Notion.

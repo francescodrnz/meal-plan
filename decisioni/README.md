@@ -19,3 +19,5 @@ Modello in `0000-modello.md`. Le regole stanno in `../CONVENZIONI.md`.
 | 0010 | Ricette da Notion ogni ora | decisa | trasversale |
 | 0011 | Base proteica ricavata dai prodotti | decisa | trasversale |
 | 0012 | Piano senza porzioni, nella ricetta solo per vedere | decisa | app |
+| 0013 | Analisi del peso e allenamenti sul grafico | decisa | app |
+| 0014 | Codici di backup compressi anche per la copia | decisa | app |
