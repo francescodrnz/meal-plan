@@ -4,7 +4,7 @@ Aggiornato il 2026-12-05.
 
 App pubblicata su GitHub Pages da `main`
 (https://francescodrnz.github.io/meal-plan/). Cache del service worker:
-`mealplan-v24`. L'interfaccia nuova del piano pasti e il backup `MP2D_` col
+`mealplan-v25`. L'interfaccia nuova del piano pasti e il backup `MP2D_` col
 bot Telegram sono stati provati sul telefono; i valori nutrizionali, il
 contorno rosso e i ritocchi della v20 solo in locale con Playwright.
 
@@ -32,7 +32,11 @@ contorno rosso e i ritocchi della v20 solo in locale con Playwright.
   Scheda A/B provata in locale con Playwright a 390 px, non ancora sul
   telefono. Scheda Peso con tendenza, velocità, bilancio stimato,
   variazione e oscillazione sul periodo scelto, e gli allenamenti A/B sul
-  grafico (decisione 0013): provata sul telefono. Ogni sessione salva il
+  grafico (decisione 0013); girovita (`waist_log`, nei backup) con un
+  secondo grafico allineato sotto quello del peso e il confronto a 4
+  settimane; pesate e girovita in elenchi chiusi di partenza; la voce "Peso"
+  del menu ⋮ del piano pasti apre `workout.html#peso`. Tutto provato sul
+  telefono (v25). Ogni sessione salva il
   numero di programma (`PROGRAMMA = 1`); salvataggio non ancora provato
   sul telefono.
 - **Codici di backup:** "Copia" crea quelli compressi su tutte e due le
@@ -54,8 +58,7 @@ contorno rosso e i ritocchi della v20 solo in locale con Playwright.
   dei prodotti); il bot committa su `main` solo se il file
   cambia. Il giro orario non è ancora stato osservato; il lancio a mano funziona.
 
-Prossimo passo: in un'altra sessione la scheda Peso (scorciatoia dal menu,
-girovita, elenchi collassabili: `TODO.md`); provare sul telefono la copia dei
+Prossimo passo: provare sul telefono la copia dei
 codici compressi e il salvataggio di una sessione; la sessione B con la
 triserie in palestra; controllare che i giri orari partano; poi la pulizia a
 mano su Notion.

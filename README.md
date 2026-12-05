@@ -318,7 +318,10 @@ Prove senza Chrome collegato: Playwright con `uv run --with playwright
 python …` (o in un venv, se c'è: `/tmp/pw-venv/bin/python`), con il browser scaricato in una cartella temporanea:
 `PLAYWRIGHT_BROWSERS_PATH=<cartella> python -m playwright install chromium`
 (circa 120 MB; per `launch()` senza finestra serve anche
-`chromium-headless-shell`, che si installa allo stesso modo). Le schede si
+`chromium-headless-shell`, che si installa allo stesso modo). Se c'è già un
+browser in `~/.cache/ms-playwright` ma di un'altra versione di Playwright, si
+passa il suo eseguibile a `launch(executable_path=…/chrome-headless-shell)`
+invece di scaricarlo. Le schede si
 cambiano cliccando `[data-scheda=piano]` (cambiare solo l'hash non basta). Al primo avvio la pagina si ricarica da sola quando il SW si
 installa: aspettare un paio di secondi prima di toccarla. Se la porta 8000 è
 già occupata (risponde 404 a tutto), usarne un'altra. Con `color_scheme='dark'` nel contesto si prova il tema
