@@ -464,7 +464,8 @@ function spesaFatta(righe) {
 }
 
 // ==================== IMPORT / EXPORT ====================
-// Codici v2: prefisso MP2_ (copia) o MP2D_ (Telegram, compresso). L'app v11 li rifiuta perché
+// Codici v2: prefisso MP2D_ (compresso, quello che si crea ora) o MP2_ (copia delle
+// versioni fino alla v23, si legge ancora). L'app v11 li rifiuta perché
 // "_" non è base64. Si leggono anche i codici vecchi: base64 semplice e DEFLATE_.
 
 async function compressToBase64(dataObj) {
@@ -514,7 +515,6 @@ function datiExport() {
   return { v: 2, piano: leggiJSON(CHIAVI.piano, {}), dispensa: leggiDispensa(), customs: leggiExtra() };
 }
 
-const codiceCopia = dati => 'MP2_' + btoa(encodeURIComponent(JSON.stringify(dati)));
 const codiceTelegram = async dati => 'MP2D_' + await compressToBase64(dati);
 
 // Restituisce un messaggio per l'utente. chiediConferma è una funzione (di solito confirm).
@@ -1052,18 +1052,21 @@ function paginaBackup() {
   apriPagina('backup');
 }
 
+// Il codice copiato è quello compresso (MP2D_). La compressione è asincrona,
+// quindi la copia passa una promessa a ClipboardItem: così il tocco sul
+// pulsante vale ancora come gesto dell'utente anche su Safari.
 function esportaCodice() {
   const dati = datiExport();
   if (!dati) { toast(MSG_SENZA_CATALOGO); return; }
-  const codice = codiceCopia(dati);
+  const codice = codiceTelegram(dati);
   const area = $('sync-area');
-  area.value = codice;
-  if (navigator.clipboard && window.isSecureContext) {
-    navigator.clipboard.writeText(codice)
-      .then(() => toast('Codice copiato'))
-      .catch(() => fallbackCopy(area));
+  if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+    const voce = new ClipboardItem({ 'text/plain': codice.then(t => new Blob([t], { type: 'text/plain' })) });
+    navigator.clipboard.write([voce])
+      .then(async () => { area.value = await codice; toast('Codice copiato'); })
+      .catch(async () => { area.value = await codice; fallbackCopy(area); });
   } else {
-    fallbackCopy(area);
+    codice.then(t => { area.value = t; fallbackCopy(area); });
   }
 }
 

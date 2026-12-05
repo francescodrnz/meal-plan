@@ -1253,18 +1253,40 @@ function deleteSession(idx) {
 }
 
 // ==================== INFO (SYNC) ====================
+// Il codice è compresso (DEFLATE_): circa dieci volte più corto di quello di
+// prima, che l'import legge ancora. La compressione è asincrona, quindi la
+// copia passa una promessa a ClipboardItem: così il tocco sul pulsante vale
+// ancora come gesto dell'utente anche su Safari.
 function exportWorkoutData() {
   const data = {
     workout_sessions: JSON.parse(localStorage.getItem('workout_sessions') || '[]'),
     workout_active: JSON.parse(localStorage.getItem('workout_active') || 'null'),
     body_weight_log: JSON.parse(localStorage.getItem('body_weight_log') || '[]')
   };
-  const str = btoa(encodeURIComponent(JSON.stringify(data)));
   const area = document.getElementById('workout-sync-area');
-  area.value = str;
+  const codice = compressToBase64(data);
+  copiaCodice(codice, area).then(ok => alert(ok ? 'Dati copiati negli appunti!' : 'Codice pronto: copialo dal riquadro.'));
+}
+
+async function copiaCodice(promessa, area) {
+  try {
+    if (navigator.clipboard && window.ClipboardItem && window.isSecureContext) {
+      const voce = new ClipboardItem({ 'text/plain': promessa.then(t => new Blob([t], { type: 'text/plain' })) });
+      await navigator.clipboard.write([voce]);
+      area.value = await promessa;
+      return true;
+    }
+  } catch (e) { /* si riprova sotto */ }
+  area.value = await promessa;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(area.value);
+      return true;
+    }
+  } catch (e) { /* ultimo tentativo sotto */ }
   area.select();
-  document.execCommand('copy');
-  alert('Dati copiati negli appunti!');
+  area.setSelectionRange(0, area.value.length);
+  try { return document.execCommand('copy'); } catch (e) { return false; }
 }
 
 async function compressToBase64(dataObj) {
