@@ -672,7 +672,8 @@ function menu() {
   apriFoglio('<h3>Menu</h3>' +
     '<button class="menu-item" data-azione="pagina-backup">Backup</button>' +
     '<button class="menu-item" data-azione="pagina-extra">Prodotti extra</button>' +
-    '<a class="menu-item" href="workout.html">Allenamenti</a>');
+    '<a class="menu-item" href="workout.html">Allenamenti</a>' +
+    '<a class="menu-item" href="workout.html#peso">Peso</a>');
 }
 
 // ==================== SCHEDA RICETTE ====================

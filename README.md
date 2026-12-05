@@ -122,6 +122,16 @@ Chart.js.
   senza scheda) disegnate dal plugin `pluginAllenamenti`, con le etichette su
   due file quando sono troppo vicine; colori in `--all-a`, `--all-b`,
   `--peso-punto`.
+- **Girovita** (decisione 0013): niente analisi. Secondo grafico, alto 130 px,
+  sotto quello del peso con gli stessi giorni (in "Max" dalla prima misura di
+  peso o di girovita) e l'asse y largo uguale (`ASSE_Y_PX`), così i giorni
+  cadono sugli stessi pixel; nascosto se nel periodo non ci sono misure. Il
+  riquadro confronta l'ultima misura con quella più vicina a 28 giorni prima,
+  fra 21 e 35. Inserimento come il peso, passo 0,5 cm.
+- Pesate e girovita sono in due `<details>` chiusi di partenza ("Pesate (n)");
+  il render cambia solo contenuto e numero, quindi dopo ✎ o 🗑 restano aperti.
+- `workout.html#peso` apre subito la scheda Peso: ci porta la voce "Peso" del
+  menu ⋮ del piano pasti.
 
 **Service worker** (`sw.js`):
 - Le pagine (ogni navigazione: `/meal-plan/`, `index.html`, `workout.html`)
@@ -184,6 +194,7 @@ all'avvio.
 | `workout_sessions` | allenamenti | storico delle sessioni `[{date, scheda?, programma?, duration_seconds, notes, sets: [{exercise, set, reps, kg}]}]`; `scheda` solo dalla 0009, `programma` dalla 0013 (assente = 1) |
 | `workout_active` | allenamenti | sessione in corso, con `scheda`; senza (formato vecchio) si rifanno le serie e restano cronometro e note |
 | `body_weight_log` | allenamenti | pesate |
+| `waist_log` | allenamenti | girovita `[{date, cm}]`, una misura per data |
 
 **Codici di import/export** (piano pasti: menu › Backup; allenamenti:
 scheda Info):
@@ -194,9 +205,11 @@ scheda Info):
   (base64, anche senza `encodeURIComponent`, e `DEFLATE_`): passano dalla
   migrazione e lasciano il piano com'è; senza `ricette.json` si rifiutano.
   Un codice che non è del piano pasti si rifiuta prima della conferma.
-- Allenamenti: `{workout_sessions, workout_active, body_weight_log}`, come
+- Allenamenti: `{workout_sessions, workout_active, body_weight_log,
+  waist_log}`, come
   `DEFLATE_<base64>` (si crea così da 0014); si legge ancora base64 di
-  `encodeURIComponent(JSON)`.
+  `encodeURIComponent(JSON)`. Un codice senza `waist_log` (prima della v25)
+  lascia il girovita salvato com'è.
 - La copia negli appunti passa a `ClipboardItem` la promessa della
   compressione, per non perdere il gesto dell'utente su Safari; se fallisce,
   il codice resta nel riquadro.

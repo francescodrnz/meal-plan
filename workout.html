@@ -295,6 +295,23 @@
   }
   .weight-date { font-weight: 600; color: var(--muted); font-size: 0.85rem; }
   .weight-val { font-weight: 700; font-family: 'Syne', sans-serif; font-size: 1.1rem; }
+  .chart-box.vita { height: 130px; }
+  .chart-titolo {
+    font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--muted); margin: 0 0 4px 4px;
+  }
+  .chart-container[hidden], .elenco[hidden] { display: none; }
+  .elenco { margin-bottom: 10px; }
+  .elenco summary {
+    list-style: none; cursor: pointer; user-select: none;
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 16px; font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem;
+  }
+  .elenco summary::-webkit-details-marker { display: none; }
+  .elenco summary::after { content: '▸'; color: var(--muted); font-size: 0.9rem; }
+  .elenco[open] summary::after { content: '▾'; }
+  .elenco[open] summary { margin-bottom: 8px; }
   .weight-actions button {
     background: none; border: none; font-size: 1.1rem; cursor: pointer; padding: 4px; color: var(--muted);
   }
@@ -337,10 +354,10 @@
 </header>
 
 <div class="tabs">
-  <button class="tab active" onclick="showTab(event, 'allenamento')">Allenamento</button>
-  <button class="tab" onclick="showTab(event, 'peso')">Peso</button>
-  <button class="tab" onclick="showTab(event, 'storico')">Storico</button>
-  <button class="tab" onclick="showTab(event, 'info')">Info</button>
+  <button class="tab active" data-tab="allenamento" onclick="showTab('allenamento')">Allenamento</button>
+  <button class="tab" data-tab="peso" onclick="showTab('peso')">Peso</button>
+  <button class="tab" data-tab="storico" onclick="showTab('storico')">Storico</button>
+  <button class="tab" data-tab="info" onclick="showTab('info')">Info</button>
 </div>
 
 <!-- TAB ALLENAMENTO -->
@@ -360,7 +377,7 @@
 
 <!-- TAB PESO -->
 <div id="tab-peso" class="section">
-  <div class="weight-input-row" style="align-items: center;">
+  <div class="weight-input-row" id="peso-input" style="align-items: center;">
     <input type="date" id="peso-date" style="flex: 1; min-width: 110px;">
     <div class="input-wrapper" style="flex: 1; display: flex;">
       <button class="adjust-btn" onclick="adjustPeso(-0.1)">-</button>
@@ -394,11 +411,35 @@
       <span><i class="lg-all lg-b"></i>B</span>
     </div>
   </div>
+  <div class="chart-container" id="vita-chart-box" hidden>
+    <div class="chart-titolo">Girovita</div>
+    <div class="chart-box vita"><canvas id="vitaChart"></canvas></div>
+  </div>
   <div class="peso-nota">La tendenza è una media che segue le pesate e smorza le oscillazioni di
     acqua e cibo. Velocità e bilancio vengono dalla retta delle pesate del periodo scelto
     (circa 7700 kcal per kg): sono una stima, servono a vedere la direzione.</div>
 
-  <div class="weight-list" id="peso-list"></div>
+  <div class="peso-head"><div class="peso-head-title">Girovita</div></div>
+  <div id="vita-stats" class="stats-block"></div>
+  <div class="weight-input-row" id="vita-input" style="align-items: center;">
+    <input type="date" id="vita-date" style="flex: 1; min-width: 110px;">
+    <div class="input-wrapper" style="flex: 1; display: flex;">
+      <button class="adjust-btn" onclick="adjustVita(-0.5)">-</button>
+      <input type="number" id="vita-val" step="0.5" placeholder="cm" class="set-input" style="flex:1; width:auto; margin: 0; text-align:center;" oninput="this.classList.remove('provisional')">
+      <button class="adjust-btn" onclick="adjustVita(0.5)">+</button>
+    </div>
+    <button onclick="salvaVita()" style="flex: 1 1 100%;">Salva</button>
+  </div>
+
+  <!-- Elenchi chiusi di partenza: il render cambia solo contenuto e numero, così restano aperti dopo ✎ o 🗑 -->
+  <details class="elenco" id="peso-elenco">
+    <summary><span>Pesate (<span id="peso-n">0</span>)</span></summary>
+    <div class="weight-list" id="peso-list"></div>
+  </details>
+  <details class="elenco" id="vita-elenco">
+    <summary><span>Girovita (<span id="vita-n">0</span>)</span></summary>
+    <div class="weight-list" id="vita-list"></div>
+  </details>
 </div>
 
 <!-- TAB STORICO -->
@@ -410,7 +451,7 @@
 <div id="tab-info" class="section">
   <div class="info-note" style="background:#141a24;border-left:3px solid #3a7bc8;color:#a8c4e8;">
     <strong>Sincronizzazione Dati</strong><br>
-    Usa questa sezione per trasferire o salvare un backup di tutti i dati di allenamento e peso.
+    Usa questa sezione per trasferire o salvare un backup di tutti i dati di allenamento, peso e girovita.
     <textarea id="workout-sync-area" style="width:100%; min-height:100px; padding:12px; margin-top:10px; border-radius:10px; background:var(--input-bg); color:var(--text); border:1.5px solid var(--border); font-size:0.75rem;" placeholder="Codice di sincronizzazione..."></textarea>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
       <button class="done-btn" style="text-align:center; padding:10px;" onclick="exportWorkoutData()">Copia Dati 📋</button>
@@ -424,11 +465,10 @@
 if (window.Chart) Chart.defaults.font.family = "'DM Sans', sans-serif";
 
 // Tab Logic
-function showTab(evt, tabId) {
+function showTab(tabId) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
   document.getElementById('tab-' + tabId).classList.add('active');
-  evt.currentTarget.classList.add('active');
   if (tabId === 'peso') renderPeso();
   if (tabId === 'storico') renderStorico();
 }
@@ -791,6 +831,8 @@ function concludiAllenamento() {
 
 // ==================== PESO ====================
 let chartInstance = null;
+let chartVita = null;
+const ASSE_Y_PX = 44; // larghezza fissa dell'asse y su tutti e due i grafici: così i giorni si allineano
 
 function getCSSVar(name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -810,6 +852,8 @@ function renderPeso() {
   
   const listEl = document.getElementById('peso-list');
   listEl.innerHTML = '';
+  document.getElementById('peso-n').textContent = log.length;
+  document.getElementById('peso-elenco').hidden = !log.length;
   
   log.forEach((entry, i) => {
     const d = new Date(entry.date).toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -828,6 +872,7 @@ function renderPeso() {
     listEl.appendChild(div);
   });
   
+  renderVita();
   renderStatsAndChart(log);
 }
 
@@ -867,6 +912,7 @@ function editPeso(idx) {
   const pesoVal = document.getElementById('peso-val');
   pesoVal.value = log[idx].weight;
   pesoVal.classList.remove('provisional');
+  document.getElementById('peso-input').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 function deletePeso(idx) {
@@ -876,6 +922,192 @@ function deletePeso(idx) {
   log.splice(idx, 1);
   localStorage.setItem('body_weight_log', JSON.stringify(log));
   renderPeso();
+}
+
+// ---- Girovita ----
+// Una misura per data, in cm: [{date: 'YYYY-MM-DD', cm}]. Niente analisi: si
+// salva, si vede sul grafico sotto quello del peso e si confronta con ~4 settimane prima.
+function getVita() {
+  const log = JSON.parse(localStorage.getItem('waist_log') || '[]');
+  return log.sort((a, b) => b.date.localeCompare(a.date)); // dalla più recente
+}
+
+function renderVita() {
+  const log = getVita();
+  document.getElementById('vita-date').value = new Date().toISOString().split('T')[0];
+  const vitaVal = document.getElementById('vita-val');
+  if (!vitaVal.value && log.length > 0) {
+    vitaVal.value = log[0].cm;
+    vitaVal.classList.add('provisional');
+  }
+
+  // Riquadro: ultima misura e differenza con quella più vicina a 28 giorni prima (fra 21 e 35)
+  const box = document.getElementById('vita-stats');
+  if (!log.length) box.innerHTML = '';
+  else {
+    const ultima = log[0], gUltima = giornoNum(ultima.date);
+    const quando = dataDaGiorno(gUltima).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+    let prima = null;
+    log.forEach(e => {
+      const dist = gUltima - giornoNum(e.date);
+      if (dist >= 21 && dist <= 35 && (!prima || Math.abs(dist - 28) < Math.abs(prima.dist - 28))) prima = { e, dist };
+    });
+    const sub = prima
+      ? `${conSegno(Number(ultima.cm) - Number(prima.e.cm))} cm in ${Math.round(prima.dist / 7)} settimane`
+      : `misurato il ${quando}`;
+    box.innerHTML = riquadro('Ultima misura', fmt(Number(ultima.cm)), 'cm', sub);
+  }
+
+  const listEl = document.getElementById('vita-list');
+  listEl.innerHTML = '';
+  document.getElementById('vita-n').textContent = log.length;
+  document.getElementById('vita-elenco').hidden = !log.length;
+  log.forEach((entry, i) => {
+    const d = dataDaGiorno(giornoNum(entry.date)).toLocaleDateString('it-IT', { day: '2-digit', month: 'short', year: 'numeric' });
+    const div = document.createElement('div');
+    div.className = 'weight-item';
+    div.innerHTML = `
+      <div>
+        <div class="weight-date">${d}</div>
+        <div class="weight-val">${fmt(Number(entry.cm))} cm</div>
+      </div>
+      <div class="weight-actions">
+        <button onclick="editVita(${i})">✎</button>
+        <button onclick="deleteVita(${i})">🗑</button>
+      </div>
+    `;
+    listEl.appendChild(div);
+  });
+}
+
+function salvaVita() {
+  const d = document.getElementById('vita-date').value;
+  const cm = parseFloat(document.getElementById('vita-val').value);
+  if (!d || isNaN(cm) || cm <= 0) return;
+  const log = getVita();
+  const i = log.findIndex(e => e.date === d);
+  if (i >= 0) log[i].cm = cm;
+  else log.push({ date: d, cm });
+  localStorage.setItem('waist_log', JSON.stringify(log));
+  const vitaVal = document.getElementById('vita-val');
+  vitaVal.value = '';
+  vitaVal.classList.remove('provisional');
+  renderPeso();
+}
+
+function adjustVita(delta) {
+  const vitaVal = document.getElementById('vita-val');
+  let current = parseFloat(vitaVal.value);
+  if (isNaN(current)) current = 0;
+  vitaVal.value = Math.max(0, current + delta).toFixed(1);
+  vitaVal.classList.remove('provisional');
+}
+
+function editVita(idx) {
+  const e = getVita()[idx];
+  document.getElementById('vita-date').value = e.date;
+  const vitaVal = document.getElementById('vita-val');
+  vitaVal.value = e.cm;
+  vitaVal.classList.remove('provisional');
+  document.getElementById('vita-input').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function deleteVita(idx) {
+  if (!confirm('Eliminare questa misura?')) return;
+  const log = getVita();
+  log.splice(idx, 1);
+  localStorage.setItem('waist_log', JSON.stringify(log));
+  renderPeso();
+}
+
+// Secondo grafico, sotto quello del peso: stessi giorni (inizio..fine) e stessa
+// larghezza dell'asse y, così i punti cadono sotto gli stessi giorni. Nascosto se
+// nel periodo non ci sono misure.
+function renderGraficoVita(inizio, fine) {
+  const box = document.getElementById('vita-chart-box');
+  const perGiorno = new Map(getVita().map(e => [giornoNum(e.date), Number(e.cm)]));
+  const labels = [], valori = [];
+  let presenti = 0;
+  for (let g = inizio; g <= fine; g++) {
+    const d = dataDaGiorno(g);
+    labels.push(`${d.getDate()}/${d.getMonth() + 1}`);
+    const v = perGiorno.has(g) ? perGiorno.get(g) : null;
+    if (v !== null) presenti++;
+    valori.push(v);
+  }
+  if (chartVita) { chartVita.destroy(); chartVita = null; }
+  box.hidden = !presenti;
+  if (!presenti) return;
+
+  const accent = getCSSVar('--accent') || '#c85a2a';
+  const text = getCSSVar('--text') || '#1a1610';
+  const muted = getCSSVar('--muted') || '#7a7060';
+  const gridColor = getCSSVar('--border') || '#e0d8c8';
+  const punto = getCSSVar('--peso-punto') || '#b3a894';
+  const card = getCSSVar('--card') || '#fffdf8';
+
+  chartVita = new Chart(document.getElementById('vitaChart').getContext('2d'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Girovita',
+        data: valori,
+        spanGaps: true,
+        borderColor: accent,
+        borderWidth: 1.5,
+        pointRadius: 3.5,
+        pointHoverRadius: 5,
+        pointBackgroundColor: punto,
+        pointBorderColor: accent,
+        pointBorderWidth: 1.5,
+        tension: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: { duration: 250 },
+      layout: { padding: { top: 6 } },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: card,
+          titleColor: text,
+          bodyColor: text,
+          borderColor: gridColor,
+          borderWidth: 1,
+          padding: 10,
+          boxPadding: 4,
+          usePointStyle: true,
+          filter: item => item.raw !== null,
+          callbacks: {
+            title: items => items.length ? dataDaGiorno(inizio + items[0].dataIndex)
+              .toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : '',
+            label: item => `Girovita ${fmt(item.raw)} cm`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          border: { color: gridColor },
+          ticks: { color: muted, maxRotation: 0, autoSkip: true, maxTicksLimit: 6, font: { size: 11 } }
+        },
+        y: {
+          grace: '15%',
+          afterFit: s => { s.width = ASSE_Y_PX; },
+          grid: { color: gridColor },
+          border: { display: false },
+          ticks: {
+            color: muted, maxTicksLimit: 4, font: { size: 11 },
+            callback: v => v.toLocaleString('it-IT', { maximumFractionDigits: 1 })
+          }
+        }
+      }
+    }
+  });
 }
 
 // ---- Analisi del peso ----
@@ -1060,12 +1292,20 @@ function renderStatsAndChart(log) {
   const timeframe = tfSelect ? tfSelect.value : 'max';
 
   let inizio;
-  if (timeframe === 'max') inizio = punti.length ? Math.min(punti[0].g, oggi) : oggi;
+  if (timeframe === 'max') {
+    // dalla prima misura, di peso o di girovita, perché i due grafici hanno gli stessi giorni
+    const primi = [oggi];
+    if (punti.length) primi.push(punti[0].g);
+    const vita = getVita();
+    if (vita.length) primi.push(giornoNum(vita[vita.length - 1].date));
+    inizio = Math.min(...primi);
+  }
   else inizio = oggi - parseInt(timeframe, 10) + 1;
   const fine = Math.max(oggi, punti.length ? punti[punti.length - 1].g : oggi);
   const periodo = punti.filter(p => p.g >= inizio && p.g <= fine);
 
   renderStatsPeso(punti, periodo, oggi, fine - inizio + 1);
+  renderGraficoVita(inizio, fine);
 
   // Dati giorno per giorno: un'etichetta per giorno, null dove non c'è la pesata
   const labels = [], pesate = [], tendenza = [];
@@ -1182,6 +1422,7 @@ function renderStatsAndChart(log) {
         },
         y: {
           grace: '8%',
+          afterFit: s => { s.width = ASSE_Y_PX; },
           grid: { color: gridColor },
           border: { display: false },
           ticks: {
@@ -1261,7 +1502,8 @@ function exportWorkoutData() {
   const data = {
     workout_sessions: JSON.parse(localStorage.getItem('workout_sessions') || '[]'),
     workout_active: JSON.parse(localStorage.getItem('workout_active') || 'null'),
-    body_weight_log: JSON.parse(localStorage.getItem('body_weight_log') || '[]')
+    body_weight_log: JSON.parse(localStorage.getItem('body_weight_log') || '[]'),
+    waist_log: JSON.parse(localStorage.getItem('waist_log') || '[]')
   };
   const area = document.getElementById('workout-sync-area');
   const codice = compressToBase64(data);
@@ -1324,6 +1566,8 @@ async function importWorkoutData() {
     if (data.workout_sessions) localStorage.setItem('workout_sessions', JSON.stringify(data.workout_sessions));
     if (data.workout_active !== undefined) localStorage.setItem('workout_active', JSON.stringify(data.workout_active));
     if (data.body_weight_log) localStorage.setItem('body_weight_log', JSON.stringify(data.body_weight_log));
+    // I codici di prima del girovita non hanno la chiave: il girovita salvato resta com'è
+    if (Array.isArray(data.waist_log)) localStorage.setItem('waist_log', JSON.stringify(data.waist_log));
     alert('Dati importati con successo!');
     location.reload();
   } catch(e) {
@@ -1336,7 +1580,8 @@ async function backupToTelegram(type) {
   const data = {
     workout_sessions: JSON.parse(localStorage.getItem('workout_sessions') || '[]'),
     workout_active: JSON.parse(localStorage.getItem('workout_active') || 'null'),
-    body_weight_log: JSON.parse(localStorage.getItem('body_weight_log') || '[]')
+    body_weight_log: JSON.parse(localStorage.getItem('body_weight_log') || '[]'),
+    waist_log: JSON.parse(localStorage.getItem('waist_log') || '[]')
   };
   const str = await compressToBase64(data);
   const text = `/backup_workout ${str}`;
@@ -1346,6 +1591,8 @@ async function backupToTelegram(type) {
 
 // Inizializzazione
 renderAllenamento();
+// workout.html#peso (voce "Peso" nel menu del piano pasti) apre subito la scheda Peso
+if (location.hash === '#peso') showTab('peso');
 </script>
 </body>
 </html>

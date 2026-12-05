@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mealplan-v24'; // Incrementato per forzare l'aggiornamento
+const CACHE_NAME = 'mealplan-v25'; // Incrementato per forzare l'aggiornamento
 const ASSETS = [
   'index.html',
   'manifest.json',
