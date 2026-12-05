@@ -214,39 +214,71 @@
     cursor: pointer;
   }
   
+  /* Colori degli allenamenti sul grafico del peso (per lettera di scheda) */
+  :root { --all-a: #2f6db5; --all-b: #2e8550; --peso-punto: #b3a894; }
+  @media (prefers-color-scheme: dark) {
+    :root { --all-a: #6fa3e0; --all-b: #5fbf80; --peso-punto: #6b6254; }
+  }
+  .peso-head {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+  }
+  .peso-head-title {
+    font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);
+  }
+  .peso-head select { width: auto; padding: 4px 8px; font-size: 0.75rem; margin: 0; }
   .stats-block {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
-    margin-bottom: 20px;
+    margin-bottom: 12px;
   }
+  .stats-block:empty { display: none; }
   .stat-box {
-    background: var(--pill-bg);
-    padding: 12px 8px;
-    border-radius: 10px;
-    text-align: center;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    border-radius: 12px;
+    min-width: 0;
+  }
+  .stat-lbl {
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 2px;
   }
   .stat-val {
     font-family: 'Syne', sans-serif;
-    font-size: 1.2rem;
+    font-size: 1.25rem;
     font-weight: 700;
-    margin-bottom: 4px;
+    line-height: 1.2;
+    white-space: nowrap;
   }
-  .stat-lbl {
-    font-size: 0.65rem;
-    text-transform: uppercase;
-    color: var(--muted);
-    font-weight: 700;
-  }
-  
+  .stat-val small { font-family: 'DM Sans', sans-serif; font-size: 0.7rem; font-weight: 600; color: var(--muted); margin-left: 2px; }
+  .stat-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
   .chart-container {
     background: var(--card);
     border: 1px solid var(--border);
     border-radius: 14px;
-    padding: 16px;
-    margin-bottom: 20px;
+    padding: 12px 10px 10px;
+    margin-bottom: 10px;
   }
-  
+  .chart-box { position: relative; height: 240px; }
+  .chart-legend {
+    display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center;
+    font-size: 0.72rem; color: var(--muted); margin-top: 8px;
+  }
+  .chart-legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .lg-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--peso-punto); display: inline-block; }
+  .lg-line { width: 16px; height: 2px; border-radius: 1px; background: var(--accent); display: inline-block; }
+  .lg-all { width: 2px; height: 12px; display: inline-block; opacity: 0.8; }
+  .lg-a { background: var(--all-a); }
+  .lg-b { background: var(--all-b); }
+  .stat-riga { grid-column: 1 / -1; font-size: 0.72rem; color: var(--muted); text-align: center; }
+  .peso-nota { font-size: 0.72rem; color: var(--muted); line-height: 1.4; margin: 0 2px 20px; }
+
   .weight-list {
     display: flex;
     flex-direction: column;
@@ -338,24 +370,9 @@
     <button onclick="salvaPeso()" style="flex: 1 1 100%;">Salva</button>
   </div>
   
-  <div id="peso-stats" class="stats-block" style="display:none">
-    <div class="stat-box">
-      <div class="stat-lbl">Ultimi 7 gg</div>
-      <div class="stat-val" id="stat-curr">--</div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-lbl">Prec. 7 gg</div>
-      <div class="stat-val" id="stat-prev">--</div>
-    </div>
-    <div class="stat-box">
-      <div class="stat-lbl">Delta</div>
-      <div class="stat-val" id="stat-delta">--</div>
-    </div>
-  </div>
-  
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-    <div style="font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted);">Andamento</div>
-    <select id="chart-timeframe" class="set-input" style="width: auto; padding: 4px 8px; font-size: 0.75rem;" onchange="renderPeso()">
+  <div class="peso-head">
+    <div class="peso-head-title">Andamento</div>
+    <select id="chart-timeframe" class="set-input" onchange="renderPeso()">
       <option value="7">7 giorni</option>
       <option value="14">14 giorni</option>
       <option value="30">1 mese</option>
@@ -366,10 +383,21 @@
       <option value="max" selected>Max</option>
     </select>
   </div>
+  <div id="peso-stats" class="stats-block"></div>
+
   <div class="chart-container">
-    <canvas id="pesoChart"></canvas>
+    <div class="chart-box"><canvas id="pesoChart"></canvas></div>
+    <div class="chart-legend">
+      <span><i class="lg-dot"></i>pesata</span>
+      <span><i class="lg-line"></i>tendenza</span>
+      <span><i class="lg-all lg-a"></i>A</span>
+      <span><i class="lg-all lg-b"></i>B</span>
+    </div>
   </div>
-  
+  <div class="peso-nota">La tendenza è una media che segue le pesate e smorza le oscillazioni di
+    acqua e cibo. Velocità e bilancio vengono dalla retta delle pesate del periodo scelto
+    (circa 7700 kcal per kg): sono una stima, servono a vedere la direzione.</div>
+
   <div class="weight-list" id="peso-list"></div>
 </div>
 
@@ -393,6 +421,8 @@
 </div>
 
 <script>
+if (window.Chart) Chart.defaults.font.family = "'DM Sans', sans-serif";
+
 // Tab Logic
 function showTab(evt, tabId) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
@@ -426,6 +456,19 @@ const SCHEDE = {
     { nome: 'Alzate laterali al cavo', serie: 2, reps: '12–15',        nota: 'recupero 1:30 dopo il giro', partenza: 5 }
   ]
 };
+
+// Numero del programma (la coppia di schede qui sopra). Quando si cambia
+// scheda lo si aumenta di 1: le sessioni salvate lo tengono, e sul grafico del
+// peso il programma 1 si legge "A"/"B", il 2 "A2"/"B2" e così via. Le sessioni
+// A/B salvate prima che ci fosse questo campo valgono come programma 1.
+const PROGRAMMA = 1;
+
+// Etichetta corta di una sessione salvata ('' per quelle di prima della scheda A/B)
+function etichettaSessione(s) {
+  if (!s.scheda) return '';
+  const p = s.programma || 1;
+  return p === 1 ? s.scheda : s.scheda + p;
+}
 
 // Elenco piatto delle serie della scheda, nello stesso ordine di sets_state
 function serieDellaScheda(scheda) {
@@ -722,6 +765,7 @@ function concludiAllenamento() {
   sessions.unshift({
     date: new Date().toISOString(),
     scheda: workoutActive.scheda,
+    programma: PROGRAMMA,
     duration_seconds: Math.floor((workoutActive.offset || 0) / 1000),
     notes: workoutActive.notes || '',
     sets: setsData
@@ -834,130 +878,320 @@ function deletePeso(idx) {
   renderPeso();
 }
 
-function renderStatsAndChart(log) {
-  if (log.length < 7) {
-    document.getElementById('peso-stats').style.display = 'none';
-  } else {
-    document.getElementById('peso-stats').style.display = 'grid';
-    
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    const todayTime = now.getTime();
-    
-    let currSum = 0, currCount = 0;
-    let prevSum = 0, prevCount = 0;
-    
-    log.forEach(e => {
-      const d = new Date(e.date);
-      d.setHours(0, 0, 0, 0);
-      const diffDays = Math.floor((todayTime - d.getTime()) / 86400000);
-      
-      if (diffDays >= 0 && diffDays < 7) { 
-        currSum += e.weight; currCount++; 
-      } else if (diffDays >= 7 && diffDays < 14) { 
-        prevSum += e.weight; prevCount++; 
-      }
-    });
-    
-    const currAvg = currCount ? (currSum / currCount).toFixed(1) : '--';
-    const prevAvg = prevCount ? (prevSum / prevCount).toFixed(1) : '--';
-    let delta = '--';
-    if (currAvg !== '--' && prevAvg !== '--') {
-      const diff = (currAvg - prevAvg).toFixed(1);
-      delta = diff > 0 ? `+${diff} ▲` : `${diff} ▼`;
+// ---- Analisi del peso ----
+// Tendenza: media mobile esponenziale sulle pesate; ogni giorno la pesata nuova
+// conta per il 10%. Con giorni saltati il peso della pesata nuova cresce
+// (1 − 0,9^giorni), quindi dopo una lunga pausa la tendenza riparte da capo.
+const PESO_ALFA = 0.1;
+const KCAL_PER_KG = 7700;   // stima classica dell'energia di un kg di peso corporeo
+const PAUSA_MAX_GIORNI = 14; // oltre questa pausa la tendenza riparte e la linea si interrompe
+const VELOCITA_MIN_GIORNI = 14; // periodo minimo per la retta di velocità e bilancio
+
+// 'YYYY-MM-DD' -> numero del giorno, senza fusi orari
+function giornoNum(str) {
+  const [y, m, d] = str.split('-').map(Number);
+  return Math.round(Date.UTC(y, m - 1, d) / 86400000);
+}
+function giornoDaData(d) {
+  return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+}
+function dataDaGiorno(g) {
+  const d = new Date(g * 86400000);
+  return new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+}
+function fmt(n, dec = 1) {
+  return n.toLocaleString('it-IT', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+}
+function conSegno(n, dec = 1) {
+  const r = Number(n.toFixed(dec));
+  return (r > 0 ? '+' : r < 0 ? '−' : '') + fmt(Math.abs(r), dec);
+}
+function coloreTrasparente(hex, alfa) {
+  const h = hex.replace('#', '');
+  const n = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alfa})`;
+}
+
+// Pesate in ordine di data, con la tendenza: [{ g, w, t }]
+function pesateConTendenza(log) {
+  const punti = log
+    .map(e => ({ g: giornoNum(e.date), w: Number(e.weight) }))
+    .filter(p => !isNaN(p.g) && !isNaN(p.w))
+    .sort((a, b) => a.g - b.g);
+  // All'inizio e dopo una pausa lunga la tendenza parte dalla media della prima
+  // settimana di pesate, non dalla prima pesata (che può essere fuori di 1 kg)
+  let t = null, gPrec = null;
+  punti.forEach((p, i) => {
+    if (t === null || p.g - gPrec > PAUSA_MAX_GIORNI) {
+      const settimana = [];
+      for (let j = i; j < punti.length && punti[j].g < p.g + 7; j++) settimana.push(punti[j].w);
+      t = settimana.reduce((a, b) => a + b, 0) / settimana.length;
+    } else {
+      t += (1 - Math.pow(1 - PESO_ALFA, p.g - gPrec)) * (p.w - t);
     }
-    
-    document.getElementById('stat-curr').innerText = currAvg !== '--' ? currAvg : '--';
-    document.getElementById('stat-prev').innerText = prevAvg !== '--' ? prevAvg : '--';
-    document.getElementById('stat-delta').innerText = delta;
+    p.t = t;
+    gPrec = p.g;
+  });
+  return punti;
+}
+
+// Pendenza della retta dei minimi quadrati, in kg al giorno
+function pendenza(punti) {
+  const n = punti.length;
+  const mg = punti.reduce((s, p) => s + p.g, 0) / n;
+  const mw = punti.reduce((s, p) => s + p.w, 0) / n;
+  let num = 0, den = 0;
+  punti.forEach(p => { num += (p.g - mg) * (p.w - mw); den += (p.g - mg) ** 2; });
+  return den ? num / den : null;
+}
+
+function riquadro(lbl, val, unita, sub) {
+  return `<div class="stat-box"><div class="stat-lbl">${lbl}</div>` +
+    `<div class="stat-val">${val}${unita && val !== '--' ? `<small>${unita}</small>` : ''}</div>` +
+    `<div class="stat-sub">${sub || '&nbsp;'}</div></div>`;
+}
+
+function renderStatsPeso(punti, periodo, oggi, giorniPeriodo) {
+  const box = document.getElementById('peso-stats');
+  if (punti.length < 2) { box.innerHTML = ''; return; }
+
+  const ultimo = punti[punti.length - 1];
+  const html = [];
+
+  // Tendenza oggi
+  const quando = dataDaGiorno(ultimo.g).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+  html.push(riquadro('Tendenza', fmt(ultimo.t), 'kg', `ultima pesata ${fmt(ultimo.w)} (${quando})`));
+
+  // Velocità e bilancio: retta delle pesate del periodo. Sotto i 14 giorni la
+  // retta è quasi tutta rumore, quindi si usano gli ultimi 14.
+  const allargato = giorniPeriodo < VELOCITA_MIN_GIORNI;
+  const base = allargato ? punti.filter(p => p.g > oggi - VELOCITA_MIN_GIORNI && p.g <= oggi) : periodo;
+  const span = base.length ? base[base.length - 1].g - base[0].g : 0;
+  const k = (base.length >= 4 && span >= 6) ? pendenza(base) : null;
+  if (k !== null) {
+    const sett = k * 7;
+    html.push(riquadro('Velocità', conSegno(sett, 2), 'kg/sett',
+      allargato ? `sugli ultimi ${VELOCITA_MIN_GIORNI} giorni` : `${conSegno(sett / ultimo.t * 100, 2)}% del peso a settimana`));
+    const kcal = Math.round(k * KCAL_PER_KG / 10) * 10;
+    const tipo = Math.abs(kcal) < 50 ? 'più o meno in pari' : kcal > 0 ? 'surplus al giorno' : 'deficit al giorno';
+    html.push(riquadro('Bilancio stimato', conSegno(kcal, 0), 'kcal', tipo));
+  } else {
+    html.push(riquadro('Velocità', '--', '', 'servono 4 pesate in 7 giorni o più'));
+    html.push(riquadro('Bilancio stimato', '--', '', '&nbsp;'));
   }
-  
-  // CHART
-  const ctx = document.getElementById('pesoChart').getContext('2d');
-  if (chartInstance) chartInstance.destroy();
-  
+
+  // Variazione della tendenza nel periodo
+  if (periodo.length >= 2) {
+    const a = periodo[0], b = periodo[periodo.length - 1];
+    html.push(riquadro('Variazione', conSegno(b.t - a.t), 'kg', `tendenza ${fmt(a.t)} → ${fmt(b.t)}`));
+  } else {
+    html.push(riquadro('Variazione', '--', '', 'poche pesate nel periodo'));
+  }
+
+  // Media degli ultimi 7 giorni contro i 7 prima (fissa, non segue il periodo)
+  const media = arr => arr.length ? arr.reduce((s, p) => s + p.w, 0) / arr.length : null;
+  const curr = media(punti.filter(p => p.g > oggi - 7 && p.g <= oggi));
+  const prec = media(punti.filter(p => p.g > oggi - 14 && p.g <= oggi - 7));
+  html.push(riquadro('Media 7 giorni', curr !== null ? fmt(curr) : '--', 'kg',
+    prec !== null ? `prec. ${fmt(prec)}${curr !== null ? ` · ${conSegno(curr - prec)}` : ''}` : 'nessun dato la settimana prima'));
+
+  // Oscillazione: scarto tipico delle pesate dalla tendenza
+  if (periodo.length >= 5) {
+    const sd = Math.sqrt(periodo.reduce((s, p) => s + (p.w - p.t) ** 2, 0) / (periodo.length - 1));
+    html.push(riquadro('Oscillazione', '±' + fmt(sd), 'kg', 'di una pesata dalla tendenza'));
+  } else {
+    html.push(riquadro('Oscillazione', '--', '', 'servono 5 pesate'));
+  }
+
+  if (periodo.length) {
+    const pesi = periodo.map(p => p.w);
+    html.push(`<div class="stat-riga">${periodo.length} pesate su ${giorniPeriodo} giorni · ` +
+      `min ${fmt(Math.min(...pesi))} · max ${fmt(Math.max(...pesi))} kg</div>`);
+  }
+  box.innerHTML = html.join('');
+}
+
+// Righe verticali degli allenamenti, dietro ai dati, con la lettera in alto
+const pluginAllenamenti = {
+  id: 'allenamenti',
+  beforeDatasetsDraw(chart, args, opts) {
+    const sessioni = opts.sessioni || [];
+    if (!sessioni.length) return;
+    const { ctx, chartArea: { top, bottom }, scales: { x } } = chart;
+    const file = opts.file || 1;
+    const ultimaX = Array(file).fill(-Infinity); // bordo destro dell'ultima etichetta per fila
+    ctx.save();
+    ctx.font = "700 9px 'DM Sans', sans-serif";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    sessioni.forEach(s => {
+      const px = x.getPixelForValue(s.idx);
+      ctx.globalAlpha = 0.45;
+      ctx.strokeStyle = s.colore;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(px, top);
+      ctx.lineTo(px, bottom);
+      ctx.stroke();
+      if (!s.etichetta) return;
+      const w = Math.max(14, ctx.measureText(s.etichetta).width + 6);
+      // prima fila libera (quella più vicina al grafico); se non c'è, solo la riga
+      const fila = ultimaX.findIndex(u => px - w / 2 >= u + 2);
+      if (fila < 0) return;
+      const y = top - 17 - fila * 16;
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = s.colore;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(px - w / 2, y, w, 14, 4);
+      else ctx.rect(px - w / 2, y, w, 14);
+      ctx.fill();
+      ctx.fillStyle = opts.testo;
+      ctx.fillText(s.etichetta, px, y + 7.5);
+      ultimaX[fila] = px + w / 2;
+    });
+    ctx.restore();
+  }
+};
+
+function renderStatsAndChart(log) {
+  const punti = pesateConTendenza(log);
+  const oggi = giornoDaData(new Date());
   const tfSelect = document.getElementById('chart-timeframe');
   const timeframe = tfSelect ? tfSelect.value : 'max';
-  
-  const chartData = [...log].sort((a, b) => new Date(a.date) - new Date(b.date));
-  let labels = [];
-  let dataPoints = [];
 
-  if (chartData.length > 0) {
-    let startDate;
-    let endDate = new Date();
-    endDate.setHours(0,0,0,0);
+  let inizio;
+  if (timeframe === 'max') inizio = punti.length ? Math.min(punti[0].g, oggi) : oggi;
+  else inizio = oggi - parseInt(timeframe, 10) + 1;
+  const fine = Math.max(oggi, punti.length ? punti[punti.length - 1].g : oggi);
+  const periodo = punti.filter(p => p.g >= inizio && p.g <= fine);
 
-    if (timeframe === 'max') {
-      startDate = new Date(chartData[0].date);
-      startDate.setHours(0,0,0,0);
-    } else {
-      const days = parseInt(timeframe, 10);
-      startDate = new Date(endDate);
-      startDate.setDate(endDate.getDate() - days + 1);
-    }
+  renderStatsPeso(punti, periodo, oggi, fine - inizio + 1);
 
-    if (startDate > endDate) startDate = new Date(endDate);
-
-    let lastKnownWeight = null;
-    for (let i = chartData.length - 1; i >= 0; i--) {
-      let d = new Date(chartData[i].date);
-      d.setHours(0,0,0,0);
-      if (d < startDate) {
-        lastKnownWeight = chartData[i].weight;
-        break;
-      }
-    }
-
-    let currentDate = new Date(startDate);
-    let isFirstDay = true;
-    while (currentDate <= endDate) {
-      const dateStr = currentDate.getFullYear() + '-' + String(currentDate.getMonth() + 1).padStart(2, '0') + '-' + String(currentDate.getDate()).padStart(2, '0');
-      labels.push(`${currentDate.getDate()}/${currentDate.getMonth()+1}`);
-      
-      const entry = chartData.find(e => e.date === dateStr);
-      if (entry) {
-        dataPoints.push(entry.weight);
-      } else {
-        if (isFirstDay && lastKnownWeight !== null) {
-          dataPoints.push(lastKnownWeight);
-        } else {
-          dataPoints.push(null);
-        }
-      }
-      
-      isFirstDay = false;
-      currentDate.setDate(currentDate.getDate() + 1);
-    }
+  // Dati giorno per giorno: un'etichetta per giorno, null dove non c'è la pesata
+  const labels = [], pesate = [], tendenza = [];
+  const perGiorno = new Map(periodo.map(p => [p.g, p]));
+  for (let g = inizio; g <= fine; g++) {
+    const d = dataDaGiorno(g);
+    labels.push(`${d.getDate()}/${d.getMonth() + 1}`);
+    const p = perGiorno.get(g);
+    pesate.push(p ? p.w : null);
+    tendenza.push(p ? Number(p.t.toFixed(2)) : null);
   }
+
+  const coloreScheda = { A: getCSSVar('--all-a') || '#2f6db5', B: getCSSVar('--all-b') || '#2e8550' };
+  const muted = getCSSVar('--muted') || '#7a7060';
+  const sessioni = getSessions()
+    .map(s => {
+      const idx = giornoDaData(new Date(s.date)) - inizio;
+      return { idx, etichetta: etichettaSessione(s), colore: coloreScheda[s.scheda] || muted };
+    })
+    .filter(s => s.idx >= 0 && s.idx < labels.length)
+    .sort((a, b) => a.idx - b.idx);
+  const sessioniDelGiorno = idx => sessioni.filter(s => s.idx === idx).map(s => s.etichetta || '—');
+
+  // Due file di etichette se due allenamenti cadono troppo vicini (stima della
+  // larghezza di un giorno sul grafico, ~40 px vanno all'asse delle y)
+  const canvas = document.getElementById('pesoChart');
+  const pxGiorno = Math.max(1, (canvas.parentElement.clientWidth - 40)) / Math.max(1, labels.length - 1);
+  const conEtichetta = sessioni.filter(s => s.etichetta);
+  const file = conEtichetta.some((s, i) => i > 0 && (s.idx - conEtichetta[i - 1].idx) * pxGiorno < 16) ? 2 : 1;
+
+  const ctx = canvas.getContext('2d');
+  if (chartInstance) chartInstance.destroy();
 
   const accent = getCSSVar('--accent') || '#c85a2a';
   const text = getCSSVar('--text') || '#1a1610';
   const gridColor = getCSSVar('--border') || '#e0d8c8';
-  
+  const punto = getCSSVar('--peso-punto') || '#b3a894';
+  const card = getCSSVar('--card') || '#fffdf8';
+  const giorni = labels.length;
+
   chartInstance = new Chart(ctx, {
     type: 'line',
     data: {
-      labels: labels,
-      datasets: [{
-        label: 'Peso (kg)',
-        data: dataPoints,
-        borderColor: accent,
-        backgroundColor: accent,
-        borderWidth: 2,
-        pointRadius: 3,
-        spanGaps: true,
-        tension: 0.2
-      }]
+      labels,
+      datasets: [
+        {
+          label: 'Pesata',
+          data: pesate,
+          showLine: false,
+          pointRadius: giorni > 120 ? 2 : 3,
+          pointHoverRadius: 5,
+          pointBackgroundColor: punto,
+          pointBorderColor: punto,
+          borderColor: punto,
+          order: 2
+        },
+        {
+          label: 'Tendenza',
+          data: tendenza,
+          borderColor: accent,
+          borderWidth: 2.5,
+          borderCapStyle: 'round',
+          borderJoinStyle: 'round',
+          backgroundColor: coloreTrasparente(accent, 0.1),
+          fill: 'start',
+          pointRadius: 0,
+          pointHoverRadius: 4,
+          pointHoverBackgroundColor: accent,
+          pointHoverBorderColor: card,
+          pointHoverBorderWidth: 2,
+          spanGaps: PAUSA_MAX_GIORNI, // in indici dell'asse x, cioè giorni (un'etichetta per giorno)
+          tension: 0.35,
+          order: 1
+        }
+      ]
     },
     options: {
       responsive: true,
-      plugins: { legend: { display: false } },
+      maintainAspectRatio: false,
+      animation: { duration: 250 },
+      layout: { padding: { top: 4 + file * 16 } },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        allenamenti: { sessioni, testo: card, file },
+        tooltip: {
+          backgroundColor: card,
+          titleColor: text,
+          bodyColor: text,
+          footerColor: muted,
+          borderColor: gridColor,
+          borderWidth: 1,
+          padding: 10,
+          boxPadding: 4,
+          usePointStyle: true,
+          filter: item => item.raw !== null,
+          callbacks: {
+            title: items => items.length ? dataDaGiorno(inizio + items[0].dataIndex)
+              .toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) : '',
+            label: item => `${item.dataset.label} ${fmt(item.raw)} kg`,
+            footer: items => {
+              if (!items.length) return '';
+              const et = sessioniDelGiorno(items[0].dataIndex);
+              return et.length ? 'Allenamento ' + et.join(', ') : '';
+            }
+          }
+        }
+      },
       scales: {
-        x: { ticks: { color: text }, grid: { color: gridColor } },
-        y: { ticks: { color: text }, grid: { color: gridColor } }
+        x: {
+          grid: { display: false },
+          border: { color: gridColor },
+          ticks: { color: muted, maxRotation: 0, autoSkip: true, maxTicksLimit: 6, font: { size: 11 } }
+        },
+        y: {
+          grace: '8%',
+          grid: { color: gridColor },
+          border: { display: false },
+          ticks: {
+            color: muted, maxTicksLimit: 6, font: { size: 11 },
+            callback: v => v.toLocaleString('it-IT', { maximumFractionDigits: 1 })
+          }
+        }
       }
-    }
+    },
+    plugins: [pluginAllenamenti]
   });
 }
 
@@ -996,7 +1230,7 @@ function renderStorico() {
     card.innerHTML = `
       <div class="history-header">
         <div>
-          <div class="history-date">${d}${sess.scheda ? ` · Sessione ${sess.scheda}` : ''}</div>
+          <div class="history-date">${d}${sess.scheda ? ` · Sessione ${etichettaSessione(sess)}` : ''}</div>
           <div class="history-dur">⏳ ${dur}</div>
         </div>
         <button class="history-del" onclick="deleteSession(${i})">🗑</button>

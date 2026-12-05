@@ -6,6 +6,10 @@ CONVENZIONI.md, idee non urgenti in BACKLOG.md.
 
 ## Allenamenti
 
+- [M] Peso: più analisi (linea di tendenza, velocità in kg/settimana, numeri
+  che seguono il periodo scelto) e sul grafico i giorni di allenamento con la
+  scheda (A/B), con un identificativo che regga il cambio di scheda.
+
 - [S] Far stare il ✓ delle serie dentro la card a 390 px (esce di ~15 px):
   input un po' più stretti o etichette "reps"/"kg" più piccole.
 
