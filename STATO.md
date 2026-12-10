@@ -1,10 +1,10 @@
 # Stato del progetto
 
-Aggiornato il 2026-12-05.
+Aggiornato il 2026-12-10.
 
 App pubblicata su GitHub Pages da `main`
 (https://francescodrnz.github.io/meal-plan/). Cache del service worker:
-`mealplan-v25`. L'interfaccia nuova del piano pasti e il backup `MP2D_` col
+`mealplan-v26`. L'interfaccia nuova del piano pasti e il backup `MP2D_` col
 bot Telegram sono stati provati sul telefono; i valori nutrizionali, il
 contorno rosso e i ritocchi della v20 solo in locale con Playwright.
 
@@ -29,6 +29,8 @@ contorno rosso e i ritocchi della v20 solo in locale con Playwright.
   Sessione B con la scheda nuova: leg press a una gamba per prima e, in
   fondo, la triserie al cavo curl + pushdown + alzate laterali (12–15,
   partenza 5 kg), recupero 1:30 dopo il giro, come tre card (campo `nota`).
+  Rep range ristretti (v26): lat machine, leg curl e rematore seduto 8–10,
+  reverse fly 10–12; non ancora visti sul telefono.
   Scheda A/B provata in locale con Playwright a 390 px, non ancora sul
   telefono. Scheda Peso con tendenza, velocità, bilancio stimato,
   variazione e oscillazione sul periodo scelto, e gli allenamenti A/B sul
